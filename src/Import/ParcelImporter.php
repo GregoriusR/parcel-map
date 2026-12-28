@@ -44,7 +44,7 @@ final readonly class ParcelImporter
 
     private function update(int $unitCode, bool $force): ImportResult
     {
-        $file = $this->client->download($unitCode, $force ? null : $this->units->sourceEtag($unitCode));
+        $file = $this->client->download((string) $unitCode, $force ? null : $this->units->sourceEtag($unitCode));
         if ($file === null) {
             $this->units->markChecked($unitCode);
 

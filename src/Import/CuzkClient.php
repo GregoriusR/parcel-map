@@ -7,7 +7,7 @@ namespace App\Import;
 use DateTimeImmutable;
 use RuntimeException;
 
-/** Downloads the ZIP file of one cadastral unit from ČÚZK. */
+/** Downloads ZIP files from one folder of the ČÚZK server. */
 final readonly class CuzkClient
 {
     public function __construct(private string $baseUrl, private string $directory)
@@ -17,15 +17,16 @@ final readonly class CuzkClient
     /**
      * Returns null if the file on the server is still the version we already know.
      *
+     * @param string $name file name without .zip, for example "776530"
      * @param ?string $knownEtag version mark from the last import, null to download in any case
      */
-    public function download(int $unitCode, ?string $knownEtag = null): ?DownloadedFile
+    public function download(string $name, ?string $knownEtag = null): ?DownloadedFile
     {
         if (!is_dir($this->directory) && !mkdir($this->directory, recursive: true)) {
             throw new RuntimeException("Cannot create the folder {$this->directory}");
         }
 
-        $path = "{$this->directory}/$unitCode.zip";
+        $path = "{$this->directory}/$name.zip";
         // An interrupted download must not look like a complete file, so it gets its final name last.
         $temporaryPath = "$path.part";
 
@@ -35,7 +36,7 @@ final readonly class CuzkClient
         }
 
         $etag = null;
-        $request = curl_init("{$this->baseUrl}/$unitCode.zip");
+        $request = curl_init("{$this->baseUrl}/$name.zip");
         curl_setopt_array($request, [
             CURLOPT_FILE => $file,
             CURLOPT_FAILONERROR => true, // 404 or 500 counts as a failure

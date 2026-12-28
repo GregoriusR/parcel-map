@@ -16,9 +16,19 @@ final readonly class DownloadedFile
     ) {
     }
 
-    /** The XML inside the ZIP. PHP reads it through zip:// without unpacking it to the disk. */
     public function xmlSource(): string
     {
-        return sprintf('zip://%s#%s.xml', $this->path, basename($this->path, '.zip'));
+        return $this->source('xml');
+    }
+
+    public function csvSource(): string
+    {
+        return $this->source('csv');
+    }
+
+    /** The file inside the ZIP. PHP reads it through zip:// without unpacking it to the disk. */
+    private function source(string $extension): string
+    {
+        return sprintf('zip://%s#%s.%s', $this->path, basename($this->path, '.zip'), $extension);
     }
 }
