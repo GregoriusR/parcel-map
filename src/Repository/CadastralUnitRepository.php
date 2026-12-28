@@ -26,18 +26,22 @@ final readonly class CadastralUnitRepository
         return is_string($etag) ? $etag : null;
     }
 
+    /** From now on we hold parcels of this unit, so it also becomes a tracked one. */
     public function save(CadastralUnit $unit, DownloadedFile $file): void
     {
         $this->database->prepare(<<<'SQL'
-            INSERT INTO cadastral_unit (code, name, geom, source_etag, source_modified_at)
-            VALUES (:code, :name, ST_Transform(ST_GeomFromText(:shape, 4258), 3857), :etag, :modified_at)
+            INSERT INTO cadastral_unit
+                (code, name, geom, source_etag, source_modified_at, imported_at, checked_at, is_tracked)
+            VALUES (:code, :name, ST_Transform(ST_GeomFromText(:shape, 4258), 3857), :etag, :modified_at,
+                    now(), now(), true)
             ON CONFLICT (code) DO UPDATE SET
                 name = excluded.name,
                 geom = excluded.geom,
                 source_etag = excluded.source_etag,
                 source_modified_at = excluded.source_modified_at,
-                imported_at = now(),
-                checked_at = now()
+                imported_at = excluded.imported_at,
+                checked_at = excluded.checked_at,
+                is_tracked = excluded.is_tracked
             SQL)->execute([
             'code' => $unit->code,
             'name' => $unit->name,
