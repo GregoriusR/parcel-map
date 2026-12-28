@@ -24,3 +24,106 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the password `parcels` is written openly in the file.
 - **Why:** the database has no port open to the computer or the network, so only the app container can reach it. A real deployment would need a secret.
+
+## Data import
+
+### Shapes stored in the projection of the web map
+
+- **Decision:** `geom` uses EPSG:3857, and the import converts the coordinates once.
+- **Lost:** keeping the original EPSG:4258. The conversion would then run for every map tile, while the user waits.
+- **Consequence:** areas calculated from `geom` are about 2.5 times too large here, so the official `area_m2` is stored and shown.
+
+### ČÚZK's parcel id as the primary key
+
+- **Decision:** `parcel.id` is the number from the source, stored as `bigint` because it does not fit into `integer`.
+- **Lost:** our own numbering. Ids would change with every import, and a link to a parcel would stop working.
+
+### Downloading to a temporary name
+
+- **Decision:** the file is saved as `776530.zip.part` and renamed when it is complete.
+- **Lost:** writing directly to `776530.zip`. After a lost connection, half a file would look like a whole one.
+
+### Reading the XML as a stream
+
+- **Decision:** `XMLReader` walks through the file, and only one parcel at a time becomes a DOM tree.
+- **Lost:** SimpleXML or DOM for the whole file. Jičín has 239 MB of XML, and a tree in memory is larger still.
+- **Lost:** unpacking the ZIP to the disk. PHP can read the XML inside it through a `zip://` address.
+- **Surprise:** `XMLReader::read()` returns `false` both at the end of the file and after an error. Without asking for the last error, half a file would look like a small unit.
+
+### Swapping the coordinates
+
+- **Decision:** the import turns "latitude longitude" into "longitude latitude".
+- **Why:** ČÚZK follows the official definition of EPSG:4258, PostGIS always expects x (longitude) first. Without the swap, Jičín would lie in Yemen.
+
+### One transaction for each unit
+
+- **Decision:** delete the old parcels, insert the new ones, count them, and only then commit.
+- **Lost:** saving each parcel immediately. A failure in the middle would leave a unit with half of its parcels.
+- **Consequence:** the map shows the old data until the last moment, and then the new data.
+
+### Updates ask first whether the file changed
+
+- **Decision:** we store the ETag, a version mark that ČÚZK sends with each file, and send it back next time. The answer 304 means "not modified", and nothing is downloaded.
+- **Lost:** comparing dates or downloading everything again. A daily run over 240 units would mostly repeat work.
+
+### An update may not lose more than 20% of the parcels
+
+- **Decision:** a bigger fall stops the import of that unit, and `--force` allows it.
+- **Why:** a valid but incomplete file would otherwise quietly delete parcels. The limit of 20% is an estimate, not a measured value.
+
+### A lock for each unit
+
+- **Decision:** PostgreSQL holds an advisory lock while a unit is being imported. A second import of the same unit ends as failed.
+- **Lost:** a lock file. It stays behind after a crash, while the database frees its lock when the connection ends.
+
+### One class for every way of starting an import
+
+- **Decision:** `ParcelImporter` takes a unit code and returns a result. It prints nothing and reads no arguments.
+- **Why:** a daily scheduler can run `bin/import.php`, and a later admin page can call the same class.
+
+## Administrative levels
+
+### Region, district and municipality as three tables
+
+- **Decision:** each level is a table with official codes as keys, and `cadastral_unit` gets `municipality_code`. `parcel` stays as it is.
+- **Lost:** a district code on every parcel. It would repeat the same fact millions of times and could contradict the unit.
+- **Lost:** one table for all levels with a `parent` column. The database could then not stop a unit from pointing directly to a region.
+
+### Prague has no district
+
+- **Decision:** `district_code` may be empty, and `municipality` also holds `region_code`, so Prague's region is still known.
+- **Risk:** the two columns could disagree. A foreign key over both of them prevents it: a municipality can only have the region of its district.
+- **Surprise:** the ČÚZK list leaves the district empty for all 112 units in Prague.
+
+### A unit can be listed without being imported
+
+- **Decision:** `cadastral_unit` holds all 13,073 units, but only some have an outline and parcels. A check allows both `geom` and `imported_at`, or neither.
+- **Lost:** a separate table for listed units. Importing a unit would then mean moving it between tables.
+- **Consequence:** the map and the API must ask only for units with `imported_at`.
+
+### `is_tracked` marks the units we keep up to date
+
+- **Decision:** importing a unit sets it to `true`. Later, a district can be switched on before its files are downloaded.
+- **For now:** `bin/import.php` still reads `config/cadastral-units.php`. It will read `is_tracked` when the whole district is added.
+
+### Units that disappear from the list stay
+
+- **Decision:** the list import adds and changes rows, and never deletes.
+- **Why:** a unit may still have parcels here, and an incomplete list must not remove them.
+
+### A second SQL file instead of a changed schema.sql
+
+- **Decision:** each change of the tables is a new numbered file, and the files run in order.
+- **Lost:** editing `schema.sql`. A database that already holds parcels would then have to be deleted and imported again.
+
+## Parcel details
+
+### Parcel details have their own URL
+
+- **Decision:** `/api/parcels/{id}` returns the details of one parcel as JSON. The map will ask for them after a click.
+- **Lost:** sending all details with the map itself. Every tile would carry text that hardly anyone reads.
+
+### The database joins the names
+
+- **Decision:** one SQL query returns the parcel together with its unit, municipality, district and region.
+- **Lost:** a separate query for each level, which means five trips to the database instead of one.
