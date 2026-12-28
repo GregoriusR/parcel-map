@@ -42,3 +42,15 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the file is saved as `776530.zip.part` and renamed when it is complete.
 - **Lost:** writing directly to `776530.zip`. After a lost connection, half a file would look like a whole one.
+
+### Reading the XML as a stream
+
+- **Decision:** `XMLReader` walks through the file, and only one parcel at a time becomes a DOM tree.
+- **Lost:** SimpleXML or DOM for the whole file. Jičín has 239 MB of XML, and a tree in memory is larger still.
+- **Lost:** unpacking the ZIP to the disk. PHP can read the XML inside it through a `zip://` address.
+- **Surprise:** `XMLReader::read()` returns `false` both at the end of the file and after an error. Without asking for the last error, half a file would look like a small unit.
+
+### Swapping the coordinates
+
+- **Decision:** the import turns "latitude longitude" into "longitude latitude".
+- **Why:** ČÚZK follows the official definition of EPSG:4258, PostGIS always expects x (longitude) first. Without the swap, Jičín would lie in Yemen.

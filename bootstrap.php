@@ -8,6 +8,7 @@ declare(strict_types=1);
 use App\Http\Router;
 use App\Http\StatusController;
 use App\Import\CuzkClient;
+use App\Import\GmlReader;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -24,4 +25,4 @@ $statusController = new StatusController($database);
 $router = new Router();
 $router->get('/', fn () => $statusController->show());
 
-return ['router' => $router, 'client' => $client];
+return ['router' => $router, 'client' => $client, 'reader' => new GmlReader()];
