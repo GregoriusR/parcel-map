@@ -21,11 +21,14 @@ docker compose build
 docker compose run --rm app composer install
 docker compose up -d
 docker compose exec db psql -U parcels -f database/schema.sql
+docker compose exec db psql -U parcels -f database/002-administrative-levels.sql
+docker compose exec app php bin/import-unit-list.php
 docker compose exec app php bin/import.php
 ```
 
-The fourth command creates the tables. Run it only once. The last one downloads Valdice, Jičín, Robousy
-and Holín from ČÚZK and saves their 17,577 parcels (28 December 2026).
+The two `psql` commands create the tables. Run each only once, in this order. The next command loads the
+names of all 13,073 Czech cadastral units with their municipality, district and region. The last one downloads
+Valdice, Jičín, Robousy and Holín from ČÚZK and saves their 17,577 parcels (28 December 2026).
 
 Then open <http://localhost:8080>. The page lists the versions of PHP, PostgreSQL and PostGIS.
 
@@ -56,6 +59,7 @@ The same command does the first import and every update.
 | `docker compose exec app php bin/import.php` | All units listed in `config/cadastral-units.php` |
 | `docker compose exec app php bin/import.php 776530` | One unit, or more codes separated by spaces |
 | `docker compose exec app php bin/import.php --force 776530` | Import even if the file is unchanged or has lost over 20% of its parcels |
+| `docker compose exec app php bin/import-unit-list.php` | Refresh the list of units, municipalities, districts and regions. No parcels |
 
 Each unit ends as `imported`, `unchanged` or `failed`. A failed unit keeps its old data and does not stop the others.
 
