@@ -54,3 +54,9 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the import turns "latitude longitude" into "longitude latitude".
 - **Why:** ČÚZK follows the official definition of EPSG:4258, PostGIS always expects x (longitude) first. Without the swap, Jičín would lie in Yemen.
+
+### One transaction for each unit
+
+- **Decision:** delete the old parcels, insert the new ones, count them, and only then commit.
+- **Lost:** saving each parcel immediately. A failure in the middle would leave a unit with half of its parcels.
+- **Consequence:** the map shows the old data until the last moment, and then the new data.
