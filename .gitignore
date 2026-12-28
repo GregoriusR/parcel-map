@@ -1,0 +1,15 @@
+# Installed by Composer from composer.lock
+/vendor/
+
+# Downloaded ČÚZK files and generated tiles
+/var/*
+!/var/.gitkeep
+
+# Local settings
+/.env
+
+# Tool caches and editors
+/.phpunit.cache/
+/.idea/
+/.vscode/
+.DS_Store

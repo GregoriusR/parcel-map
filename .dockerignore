@@ -1,0 +1,3 @@
+# The Dockerfile copies only docker/apache.conf, so nothing else is sent to the build.
+*
+!docker/

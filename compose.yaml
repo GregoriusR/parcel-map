@@ -1,0 +1,46 @@
+# Two containers: "app" (Apache + PHP) and "db" (PostgreSQL + PostGIS).
+# Compose puts both on one private network, where each is reachable by its service name.
+
+services:
+  app:
+    build: .
+    ports:
+      # Only this computer can open the app. The port can be changed in .env.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    # Files PHP writes into the mounted folder belong to this user, not to root.
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    volumes:
+      # The project folder is mounted, so a saved change is live without a rebuild.
+      - .:/var/www/html
+    environment:
+      DB_HOST: db
+      DB_NAME: parcels
+      DB_USER: parcels
+      DB_PASSWORD: parcels
+      COMPOSER_HOME: /tmp/composer
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgis/postgis:18-3.7
+    # The official image exists only for amd64. Apple Silicon runs it under emulation.
+    platform: linux/amd64
+    # No "ports" on purpose: only the app container can reach the database.
+    environment:
+      POSTGRES_DB: parcels
+      POSTGRES_USER: parcels
+      POSTGRES_PASSWORD: parcels
+    volumes:
+      # From PostgreSQL 18 the volume belongs here, not in /var/lib/postgresql/data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1 matters: during its first start the image runs a temporary
+      # server without TCP, which would otherwise already look ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "parcels", "-d", "parcels"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

@@ -1,0 +1,7 @@
+parameters:
+  level: 8
+  paths:
+    - bootstrap.php
+    - public/index.php
+    - src
+    - tests

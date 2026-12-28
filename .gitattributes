@@ -1,0 +1,5 @@
+# Linux line endings everywhere, also on Windows, because the files run in a Linux container.
+* text=auto eol=lf
+
+# A third-party library: leave it byte for byte and hide it from diffs and language statistics.
+public/vendor/** -text -diff linguist-vendored
