@@ -20,7 +20,10 @@ Run these in the project folder:
 docker compose build
 docker compose run --rm app composer install
 docker compose up -d
+docker compose exec db psql -U parcels -f database/schema.sql
 ```
+
+The last command creates the tables. Run it only once.
 
 Then open <http://localhost:8080>. The page lists the versions of PHP, PostgreSQL and PostGIS.
 

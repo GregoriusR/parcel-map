@@ -34,6 +34,8 @@ services:
     volumes:
       # From PostgreSQL 18 the volume belongs here, not in /var/lib/postgresql/data.
       - db-data:/var/lib/postgresql
+      # Lets psql inside the container read database/schema.sql. "ro" means read-only.
+      - ./database:/database:ro
     healthcheck:
       # -h 127.0.0.1 matters: during its first start the image runs a temporary
       # server without TCP, which would otherwise already look ready.

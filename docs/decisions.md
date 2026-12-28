@@ -24,3 +24,16 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the password `parcels` is written openly in the file.
 - **Why:** the database has no port open to the computer or the network, so only the app container can reach it. A real deployment would need a secret.
+
+## Data import
+
+### Shapes stored in the projection of the web map
+
+- **Decision:** `geom` uses EPSG:3857, and the import converts the coordinates once.
+- **Lost:** keeping the original EPSG:4258. The conversion would then run for every map tile, while the user waits.
+- **Consequence:** areas calculated from `geom` are about 2.5 times too large here, so the official `area_m2` is stored and shown.
+
+### ČÚZK's parcel id as the primary key
+
+- **Decision:** `parcel.id` is the number from the source, stored as `bigint` because it does not fit into `integer`.
+- **Lost:** our own numbering. Ids would change with every import, and a link to a parcel would stop working.

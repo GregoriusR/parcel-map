@@ -26,6 +26,15 @@ Four details worth being able to explain:
 - **The healthcheck** makes the app wait until the database really accepts connections, not only until its container has started.
 - **The `user` line** runs the app under your user id. On Linux, files created by PHP or Composer would otherwise belong to root.
 
+## Database
+
+| File | Purpose |
+|---|---|
+| `database/schema.sql` | Creates the tables `cadastral_unit` and `parcel` and their indexes |
+
+`compose.yaml` mounts the folder `database/` into the `db` container, so that `psql` can read the file there.
+The whole file is one transaction: if any part fails, no table is created.
+
 ## PHP
 
 | File | Purpose |
