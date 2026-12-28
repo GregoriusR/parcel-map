@@ -7,7 +7,7 @@ declare(strict_types=1);
 use App\Http\Request;
 use App\Http\Router;
 
-/** @var Router $router */
-$router = require __DIR__ . '/../bootstrap.php';
+/** @var array{router: Router} $services */
+$services = require __DIR__ . '/../bootstrap.php';
 
-$router->dispatch(Request::fromGlobals())->send();
+$services['router']->dispatch(Request::fromGlobals())->send();

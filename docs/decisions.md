@@ -37,3 +37,8 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** `parcel.id` is the number from the source, stored as `bigint` because it does not fit into `integer`.
 - **Lost:** our own numbering. Ids would change with every import, and a link to a parcel would stop working.
+
+### Downloading to a temporary name
+
+- **Decision:** the file is saved as `776530.zip.part` and renamed when it is complete.
+- **Lost:** writing directly to `776530.zip`. After a lost connection, half a file would look like a whole one.
