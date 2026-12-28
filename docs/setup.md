@@ -47,7 +47,17 @@ The whole file is one transaction: if any part fails, no table is created.
 | `src/Http/Response.php` | What goes out: body, status, content type |
 | `src/Http/Router.php` | Matches a URL to a handler |
 | `src/Http/StatusController.php` | The temporary start page. It proves that PHP reaches PostGIS |
+| `bin/import.php` | The import command: reads the arguments, prints the results |
+| `config/cadastral-units.php` | Units imported when no code is given |
+| `src/Import/ParcelImporter.php` | Updates one unit: decides what happens and in which order |
+| `src/Import/CuzkClient.php` | Downloads the ZIP of one unit |
+| `src/Import/DownloadedFile.php` | Where that ZIP is, and its version |
+| `src/Import/GmlReader.php` | Turns the XML into objects |
+| `src/Import/ImportResult.php`, `ImportStatus.php` | How the import ended: imported, unchanged or failed |
+| `src/Domain/CadastralUnit.php`, `Parcel.php`, `LandType.php` | The data itself, without SQL or XML |
+| `src/Repository/CadastralUnitRepository.php`, `ParcelRepository.php` | All SQL for the two tables |
 | `tests/Http/RouterTest.php` | Unit tests of the router |
+| `tests/Import/GmlReaderTest.php` | Unit tests of the reader, on `valdice-sample.xml` cut from the real file |
 | `phpunit.xml`, `phpstan.neon` | Settings of the two development tools |
 
 ### Extensions

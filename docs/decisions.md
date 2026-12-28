@@ -60,3 +60,23 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 - **Decision:** delete the old parcels, insert the new ones, count them, and only then commit.
 - **Lost:** saving each parcel immediately. A failure in the middle would leave a unit with half of its parcels.
 - **Consequence:** the map shows the old data until the last moment, and then the new data.
+
+### Updates ask first whether the file changed
+
+- **Decision:** we store the ETag, a version mark that ČÚZK sends with each file, and send it back next time. The answer 304 means "not modified", and nothing is downloaded.
+- **Lost:** comparing dates or downloading everything again. A daily run over 240 units would mostly repeat work.
+
+### An update may not lose more than 20% of the parcels
+
+- **Decision:** a bigger fall stops the import of that unit, and `--force` allows it.
+- **Why:** a valid but incomplete file would otherwise quietly delete parcels. The limit of 20% is an estimate, not a measured value.
+
+### A lock for each unit
+
+- **Decision:** PostgreSQL holds an advisory lock while a unit is being imported. A second import of the same unit ends as failed.
+- **Lost:** a lock file. It stays behind after a crash, while the database frees its lock when the connection ends.
+
+### One class for every way of starting an import
+
+- **Decision:** `ParcelImporter` takes a unit code and returns a result. It prints nothing and reads no arguments.
+- **Why:** a daily scheduler can run `bin/import.php`, and a later admin page can call the same class.

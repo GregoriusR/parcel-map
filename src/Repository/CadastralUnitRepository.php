@@ -16,6 +16,16 @@ final readonly class CadastralUnitRepository
     {
     }
 
+    /** Version mark of the file we imported last time, or null if there was none. */
+    public function sourceEtag(int $code): ?string
+    {
+        $statement = $this->database->prepare('SELECT source_etag FROM cadastral_unit WHERE code = :code');
+        $statement->execute(['code' => $code]);
+        $etag = $statement->fetchColumn();
+
+        return is_string($etag) ? $etag : null;
+    }
+
     public function save(CadastralUnit $unit, DownloadedFile $file): void
     {
         $this->database->prepare(<<<'SQL'
@@ -41,5 +51,29 @@ final readonly class CadastralUnitRepository
     {
         $this->database->prepare('UPDATE cadastral_unit SET parcel_count = :count WHERE code = :code')
             ->execute(['code' => $code, 'count' => $count]);
+    }
+
+    /** We asked ČÚZK and our copy is still the current one. */
+    public function markChecked(int $code): void
+    {
+        $this->database->prepare('UPDATE cadastral_unit SET checked_at = now() WHERE code = :code')
+            ->execute(['code' => $code]);
+    }
+
+    /**
+     * Reserves the unit for one import. Returns false if another import holds it.
+     * PostgreSQL frees the lock by itself if the program crashes.
+     */
+    public function lock(int $code): bool
+    {
+        $statement = $this->database->prepare('SELECT pg_try_advisory_lock(:code)');
+        $statement->execute(['code' => $code]);
+
+        return (bool) $statement->fetchColumn();
+    }
+
+    public function unlock(int $code): void
+    {
+        $this->database->prepare('SELECT pg_advisory_unlock(:code)')->execute(['code' => $code]);
     }
 }
