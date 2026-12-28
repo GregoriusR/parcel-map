@@ -115,3 +115,15 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** each change of the tables is a new numbered file, and the files run in order.
 - **Lost:** editing `schema.sql`. A database that already holds parcels would then have to be deleted and imported again.
+
+## Parcel details
+
+### Parcel details have their own URL
+
+- **Decision:** `/api/parcels/{id}` returns the details of one parcel as JSON. The map will ask for them after a click.
+- **Lost:** sending all details with the map itself. Every tile would carry text that hardly anyone reads.
+
+### The database joins the names
+
+- **Decision:** one SQL query returns the parcel together with its unit, municipality, district and region.
+- **Lost:** a separate query for each level, which means five trips to the database instead of one.

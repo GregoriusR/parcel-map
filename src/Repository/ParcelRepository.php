@@ -14,6 +14,34 @@ final readonly class ParcelRepository
     {
     }
 
+    /**
+     * One parcel with the names of everything it lies in, or null if we do not have it.
+     *
+     * @return ?array<string, mixed>
+     */
+    public function findDetails(int $id): ?array
+    {
+        // LEFT JOIN keeps the parcel in the result when a level is missing: Prague has no district,
+        // and a unit has no municipality until bin/import-unit-list.php has run.
+        $statement = $this->database->prepare(<<<'SQL'
+            SELECT p.id, p.label, p.area_m2, p.land_type, p.land_use, p.changed_on,
+                   u.name AS cadastral_unit,
+                   m.name AS municipality,
+                   d.name AS district,
+                   r.name AS region
+            FROM parcel p
+            JOIN cadastral_unit u ON u.code = p.cadastral_unit_code
+            LEFT JOIN municipality m ON m.code = u.municipality_code
+            LEFT JOIN district d ON d.code = m.district_code
+            LEFT JOIN region r ON r.code = m.region_code
+            WHERE p.id = :id
+            SQL);
+        $statement->execute(['id' => $id]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return is_array($row) ? $row : null;
+    }
+
     public function countInUnit(int $unitCode): int
     {
         $statement = $this->database->prepare('SELECT count(*) FROM parcel WHERE cadastral_unit_code = :unit_code');

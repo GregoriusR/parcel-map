@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Creates every object of the application and connects them. Nothing is created elsewhere.
 // public/index.php uses the router, the commands in bin/ use the two importers.
 
+use App\Http\ParcelController;
 use App\Http\Router;
 use App\Http\StatusController;
 use App\Import\CuzkClient;
@@ -40,8 +41,10 @@ $unitListImporter = new UnitListImporter(
 );
 
 $statusController = new StatusController($database);
+$parcelController = new ParcelController(new ParcelRepository($database));
 
 $router = new Router();
 $router->get('/', fn () => $statusController->show());
+$router->get('/api/parcels/{id}', fn ($request, $parameters) => $parcelController->show($parameters['id']));
 
 return ['router' => $router, 'importer' => $importer, 'unitListImporter' => $unitListImporter];
