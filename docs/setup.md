@@ -31,9 +31,10 @@ Four details worth being able to explain:
 | File | Purpose |
 |---|---|
 | `database/schema.sql` | Creates the tables `cadastral_unit` and `parcel` and their indexes |
+| `database/002-administrative-levels.sql` | Adds `region`, `district` and `municipality`, and two columns in `cadastral_unit`. Run after `schema.sql` |
 
 `compose.yaml` mounts the folder `database/` into the `db` container, so that `psql` can read the file there.
-The whole file is one transaction: if any part fails, no table is created.
+Each file is one transaction: if any part fails, nothing changes.
 
 ## PHP
 
@@ -47,7 +48,22 @@ The whole file is one transaction: if any part fails, no table is created.
 | `src/Http/Response.php` | What goes out: body, status, content type |
 | `src/Http/Router.php` | Matches a URL to a handler |
 | `src/Http/StatusController.php` | The temporary start page. It proves that PHP reaches PostGIS |
+| `bin/import.php` | The import command: reads the arguments, prints the results |
+| `bin/import-unit-list.php` | Loads the names of all units, municipalities, districts and regions |
+| `config/cadastral-units.php` | Units imported when no code is given |
+| `src/Import/ParcelImporter.php` | Updates one unit: decides what happens and in which order |
+| `src/Import/UnitListImporter.php` | Updates the levels above the units, in one transaction |
+| `src/Import/UnitListReader.php`, `UnitListRow.php` | Turns the CSV list into objects |
+| `src/Import/CuzkClient.php` | Downloads one ZIP from a folder on the ČÚZK server |
+| `src/Import/DownloadedFile.php` | Where that ZIP is, and its version |
+| `src/Import/GmlReader.php` | Turns the XML into objects |
+| `src/Import/ImportResult.php`, `ImportStatus.php` | How the import ended: imported, unchanged or failed |
+| `src/Domain/CadastralUnit.php`, `Parcel.php`, `LandType.php` | The data itself, without SQL or XML |
+| `src/Repository/CadastralUnitRepository.php`, `ParcelRepository.php` | All SQL for the two tables |
+| `src/Repository/UnitListRepository.php` | All SQL that saves the unit list |
 | `tests/Http/RouterTest.php` | Unit tests of the router |
+| `tests/Import/GmlReaderTest.php` | Unit tests of the reader, on `valdice-sample.xml` cut from the real file |
+| `tests/Import/UnitListReaderTest.php` | Unit tests of the list reader, on two rows from the real list |
 | `phpunit.xml`, `phpstan.neon` | Settings of the two development tools |
 
 ### Extensions
@@ -58,6 +74,7 @@ The whole file is one transaction: if any part fails, no table is created.
 | `zip` | Opening the ČÚZK ZIP files | Added in the `Dockerfile` |
 | `curl` | Downloading them | Already in the PHP image |
 | `xmlreader`, `dom` | Reading the large XML piece by piece | Already in the PHP image |
+| `iconv` | Turning the Windows-1250 list into UTF-8 | Already in the PHP image |
 
 ## Git
 
