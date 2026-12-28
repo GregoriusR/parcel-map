@@ -24,3 +24,33 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the password `parcels` is written openly in the file.
 - **Why:** the database has no port open to the computer or the network, so only the app container can reach it. A real deployment would need a secret.
+
+## Data import
+
+### Shapes stored in the projection of the web map
+
+- **Decision:** `geom` uses EPSG:3857, and the import converts the coordinates once.
+- **Lost:** keeping the original EPSG:4258. The conversion would then run for every map tile, while the user waits.
+- **Consequence:** areas calculated from `geom` are about 2.5 times too large here, so the official `area_m2` is stored and shown.
+
+### ČÚZK's parcel id as the primary key
+
+- **Decision:** `parcel.id` is the number from the source, stored as `bigint` because it does not fit into `integer`.
+- **Lost:** our own numbering. Ids would change with every import, and a link to a parcel would stop working.
+
+### Downloading to a temporary name
+
+- **Decision:** the file is saved as `776530.zip.part` and renamed when it is complete.
+- **Lost:** writing directly to `776530.zip`. After a lost connection, half a file would look like a whole one.
+
+### Reading the XML as a stream
+
+- **Decision:** `XMLReader` walks through the file, and only one parcel at a time becomes a DOM tree.
+- **Lost:** SimpleXML or DOM for the whole file. Jičín has 239 MB of XML, and a tree in memory is larger still.
+- **Lost:** unpacking the ZIP to the disk. PHP can read the XML inside it through a `zip://` address.
+- **Surprise:** `XMLReader::read()` returns `false` both at the end of the file and after an error. Without asking for the last error, half a file would look like a small unit.
+
+### Swapping the coordinates
+
+- **Decision:** the import turns "latitude longitude" into "longitude latitude".
+- **Why:** ČÚZK follows the official definition of EPSG:4258, PostGIS always expects x (longitude) first. Without the swap, Jičín would lie in Yemen.

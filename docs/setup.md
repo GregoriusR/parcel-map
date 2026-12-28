@@ -5,7 +5,7 @@
 1. The browser asks for `http://localhost:8080/`. Docker passes port 8080 of the computer to port 80 of the `app` container.
 2. Apache looks for a real file in `public/`. If there is one, such as a CSS file, Apache returns it and PHP never runs.
 3. Otherwise `FallbackResource` in `docker/apache.conf` hands the request to `public/index.php`.
-4. `index.php` loads `bootstrap.php`, which creates all objects and returns the router.
+4. `index.php` loads `bootstrap.php`, which creates all objects, and takes the router from them.
 5. The router compares the URL with its routes and calls the matching controller method.
 6. The controller returns a `Response`, and `index.php` sends it to the browser.
 
@@ -26,13 +26,22 @@ Four details worth being able to explain:
 - **The healthcheck** makes the app wait until the database really accepts connections, not only until its container has started.
 - **The `user` line** runs the app under your user id. On Linux, files created by PHP or Composer would otherwise belong to root.
 
+## Database
+
+| File | Purpose |
+|---|---|
+| `database/schema.sql` | Creates the tables `cadastral_unit` and `parcel` and their indexes |
+
+`compose.yaml` mounts the folder `database/` into the `db` container, so that `psql` can read the file there.
+The whole file is one transaction: if any part fails, no table is created.
+
 ## PHP
 
 | File | Purpose |
 |---|---|
 | `composer.json` | Required PHP version and extensions, development tools, and the rule that class `App\Http\Router` is in `src/Http/Router.php` |
 | `composer.lock` | Exact versions of the tools. Commit it, so everyone installs the same ones |
-| `bootstrap.php` | Creates every object and connects them |
+| `bootstrap.php` | Creates every object and connects them. Returns those that `public/index.php` and `bin/import.php` need |
 | `public/index.php` | The only PHP file the web server runs |
 | `src/Http/Request.php` | What came in: method, path, query |
 | `src/Http/Response.php` | What goes out: body, status, content type |
