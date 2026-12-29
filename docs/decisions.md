@@ -104,7 +104,7 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 ### `is_tracked` marks the units we keep up to date
 
 - **Decision:** importing a unit sets it to `true`. Later, a district can be switched on before its files are downloaded.
-- **For now:** `bin/import.php` still reads `config/cadastral-units.php`. It will read `is_tracked` when the whole district is added.
+- **Used by:** `bin/track-district.php` sets it for a district, and `bin/import.php` imports the units that have it.
 
 ### Units that disappear from the list stay
 
@@ -175,3 +175,26 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** the panel links to the parcel in Nahlížení do KN.
 - **Why:** the open data of ČÚZK contains no owners.
+
+## Whole district
+
+### The database decides which units are imported
+
+- **Decision:** `bin/import.php` without codes takes the units marked with `is_tracked`. `config/cadastral-units.php` is gone.
+- **Lost:** 240 codes in a file. The database already knows which units belong to the district, and two lists could disagree.
+
+### Marking and importing are two commands
+
+- **Decision:** `bin/track-district.php` only marks, `bin/import.php` only imports.
+- **Why:** marking is done once, importing is repeated. A scheduler needs just the second command.
+
+### Units are imported one after another
+
+- **Decision:** one process, one unit at a time.
+- **Lost:** several imports at once. Three were about three times faster in a trial, but the saved tiles depend on imports not overlapping, and 10 minutes are needed only for the first import.
+
+### Is any parcel missing?
+
+- **Check:** we have 271,496 parcels (29 December 2026). ČÚZK's overview of land types has 271,995 for the same 240 units on 1 October 2026, a difference of 0.2%. In 147 units the numbers are identical.
+- **Surprise:** the number of parcels falls: 279,123 on 1 January 2025 and 276,683 on 1 January 2026. The likely reason is land consolidation (pozemkové úpravy), which joins small fields into larger ones.
+- **Source:** <https://services.cuzk.cz/sestavy/uhdp/>

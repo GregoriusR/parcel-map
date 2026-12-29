@@ -42,7 +42,7 @@ Each file is one transaction: if any part fails, nothing changes.
 |---|---|
 | `composer.json` | Required PHP version and extensions, development tools, and the rule that class `App\Http\Router` is in `src/Http/Router.php` |
 | `composer.lock` | Exact versions of the tools. Commit it, so everyone installs the same ones |
-| `bootstrap.php` | Creates every object and connects them. Returns those that `public/index.php` and `bin/import.php` need |
+| `bootstrap.php` | Creates every object and connects them. Returns those that `public/index.php` and the commands in `bin/` need |
 | `public/index.php` | The only PHP file the web server runs |
 | `src/Http/Request.php` | What came in: method, path, query |
 | `src/Http/Response.php` | What goes out: body, status, content type |
@@ -54,8 +54,8 @@ Each file is one transaction: if any part fails, nothing changes.
 | `src/Tile/TileCache.php` | Saves finished tiles in `var/tiles/` and finds them again |
 | `src/Repository/TileRepository.php` | The SQL that builds a tile |
 | `bin/import.php` | The import command: reads the arguments, prints the results |
+| `bin/track-district.php` | Marks all units of a district, so that `bin/import.php` imports them |
 | `bin/import-unit-list.php` | Loads the names of all units, municipalities, districts and regions |
-| `config/cadastral-units.php` | Units imported when no code is given |
 | `src/Import/ParcelImporter.php` | Updates one unit: decides what happens and in which order |
 | `src/Import/UnitListImporter.php` | Updates the levels above the units, in one transaction |
 | `src/Import/UnitListReader.php`, `UnitListRow.php` | Turns the CSV list into objects |
