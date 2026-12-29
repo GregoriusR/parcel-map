@@ -3,7 +3,8 @@
 A web map of cadastral parcels in the Jičín district. Clicking a parcel shows its details.
 The backend is plain PHP, the data lives in PostGIS and the map is drawn by MapLibre GL JS.
 
-**Status:** the map works for the whole district: 240 cadastral units with about 271,500 parcels. A filter and a search come next.
+**Status:** the map works for the whole district: 240 cadastral units with about 271,500 parcels. They can be filtered
+by type of land and by area. A search comes next.
 
 ## Requirements
 
@@ -39,7 +40,7 @@ docker compose exec app php bin/import.php 776530 659541 740225 641243
 ```
 
 Then open <http://localhost:8080>. The map starts over the imported units. Zoom in to see the parcels, and click one
-for its details. The street background comes from OpenStreetMap and needs internet access.
+for its details. The box at the bottom left chooses which parcels are drawn, by type of land and minimum area. The street background comes from OpenStreetMap and needs internet access.
 
 If port 8080 is taken, or you use Linux and `id -u` does not print 1000, copy `.env.example`
 to `.env` and change the values there.

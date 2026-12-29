@@ -88,9 +88,10 @@ Apache sends the files in `public/` directly. The browser runs the JavaScript, n
 
 | File | Purpose |
 |---|---|
-| `templates/map.html` | The page: places for the map, legend, message and panel. Sent by `MapController` |
+| `templates/map.html` | The page: places for the map, filter, message and panel. Sent by `MapController` |
 | `public/css/map.css` | Position and look of these parts |
 | `public/js/map.js` | Creates the map, lists its sources and layers, reacts to clicks |
+| `public/js/filter.js` | The legend with checkboxes. Turns the choice into a condition for the map |
 | `public/js/panel.js` | Requests one parcel and shows it |
 | `public/js/names.js` | Czech names of ČÚZK's code words, and the colour of each type of land |
 
