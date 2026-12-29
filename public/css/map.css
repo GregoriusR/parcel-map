@@ -1,0 +1,102 @@
+/* The map fills the window. The boxes lie on top of it. */
+
+html,
+body,
+#map {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    font: 15px/1.45 system-ui, sans-serif;
+    color: #222;
+}
+
+.box {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+
+/* Without this rule, "display" below would win over the hidden attribute. */
+[hidden] {
+    display: none !important;
+}
+
+#message {
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#legend {
+    bottom: 44px;
+    left: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    list-style: none;
+}
+
+#legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#legend span {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #777;
+}
+
+#panel {
+    top: 12px;
+    left: 12px;
+    width: 300px;
+    max-width: calc(100vw - 56px);
+    box-sizing: border-box;
+}
+
+#panel h1 {
+    margin: 0 32px 8px 0;
+    font-size: 20px;
+}
+
+#panel dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 0 0 12px;
+}
+
+#panel dt {
+    color: #666;
+}
+
+#panel dd {
+    margin: 0;
+}
+
+#panel-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 22px;
+    line-height: 1;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+/* On a phone, the legend would cover most of the map. */
+@media (max-width: 600px) {
+    #legend {
+        display: none;
+    }
+}
