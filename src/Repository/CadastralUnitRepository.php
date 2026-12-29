@@ -26,6 +26,29 @@ final readonly class CadastralUnitRepository
         return is_string($etag) ? $etag : null;
     }
 
+    /**
+     * The units whose parcels we hold, with the box around each one in degrees.
+     *
+     * @return array<array<string, mixed>>
+     */
+    public function findImported(): array
+    {
+        // ST_Envelope is the smallest box around the shape. The map library expects degrees (EPSG:4326).
+        $statement = $this->database->prepare(<<<'SQL'
+            SELECT code, name, parcel_count,
+                   ST_XMin(box) AS west, ST_YMin(box) AS south, ST_XMax(box) AS east, ST_YMax(box) AS north
+            FROM (
+                SELECT code, name, parcel_count, ST_Transform(ST_Envelope(geom), 4326) AS box
+                FROM cadastral_unit
+                WHERE imported_at IS NOT NULL
+            ) unit
+            ORDER BY name
+            SQL);
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     /** From now on we hold parcels of this unit, so it also becomes a tracked one. */
     public function save(CadastralUnit $unit, DownloadedFile $file): void
     {
