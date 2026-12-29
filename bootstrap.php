@@ -8,6 +8,7 @@ declare(strict_types=1);
 use App\Http\ParcelController;
 use App\Http\Router;
 use App\Http\StatusController;
+use App\Http\TileController;
 use App\Import\CuzkClient;
 use App\Import\GmlReader;
 use App\Import\ParcelImporter;
@@ -15,7 +16,9 @@ use App\Import\UnitListImporter;
 use App\Import\UnitListReader;
 use App\Repository\CadastralUnitRepository;
 use App\Repository\ParcelRepository;
+use App\Repository\TileRepository;
 use App\Repository\UnitListRepository;
+use App\Tile\TileCache;
 
 require __DIR__ . '/vendor/autoload.php';
 
@@ -42,9 +45,14 @@ $unitListImporter = new UnitListImporter(
 
 $statusController = new StatusController($database);
 $parcelController = new ParcelController(new ParcelRepository($database));
+$tileController = new TileController(new TileRepository($database), new TileCache(__DIR__ . '/var/tiles'));
 
 $router = new Router();
 $router->get('/', fn () => $statusController->show());
 $router->get('/api/parcels/{id}', fn ($request, $parameters) => $parcelController->show($parameters['id']));
+$router->get(
+    '/tiles/{z}/{x}/{y}.mvt',
+    fn ($request, $parameters) => $tileController->show($parameters['z'], $parameters['x'], $parameters['y']),
+);
 
 return ['router' => $router, 'importer' => $importer, 'unitListImporter' => $unitListImporter];
