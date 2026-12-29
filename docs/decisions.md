@@ -198,3 +198,22 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 - **Check:** we have 271,496 parcels (29 December 2026). ČÚZK's overview of land types has 271,995 for the same 240 units on 1 October 2026, a difference of 0.2%. In 147 units the numbers are identical.
 - **Surprise:** the number of parcels falls: 279,123 on 1 January 2025 and 276,683 on 1 January 2026. The likely reason is land consolidation (pozemkové úpravy), which joins small fields into larger ones.
 - **Source:** <https://services.cuzk.cz/sestavy/uhdp/>
+
+## Filter
+
+### The browser filters, not the server
+
+- **Decision:** the type and area of each parcel are already in the tiles, so MapLibre only leaves out the parcels that do not match.
+- **Lost:** a filter in SQL. Every combination of choices would need its own tiles, and the saved ones could not be used.
+- **Limit:** it works from zoom 13, where the tiles contain parcels. A list of all matching parcels in the district would need the server.
+
+### The legend is the filter
+
+- **Decision:** each colour in the legend has a checkbox.
+- **Lost:** a separate filter box. It would repeat the same ten names.
+
+### Parcels that do not match are hidden
+
+- **Decision:** they disappear completely and cannot be clicked.
+- **Lost:** drawing them faded. The map stays full, and a click could still open a parcel that the user has filtered out.
+- **Exception:** the red outline of an open parcel stays, because the panel still describes it.

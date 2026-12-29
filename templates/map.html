@@ -12,8 +12,16 @@
 
     <p id="message" class="box" role="status" hidden></p>
 
-    <!-- Filled by map.js from the names and colours in names.js. -->
-    <ul id="legend" class="box" aria-label="Druh pozemku" hidden></ul>
+    <!-- Legend and filter in one. The list is filled by filter.js from the names and colours in names.js. -->
+    <details id="filter" class="box" hidden>
+        <summary>Zobrazené parcely</summary>
+        <ul id="land-types" aria-label="Druh pozemku"></ul>
+        <p>
+            <button id="all-types" type="button">Vše</button>
+            <button id="no-types" type="button">Nic</button>
+        </p>
+        <label>Výměra od <input id="min-area" type="number" min="0" step="0.1" autocomplete="off"> ha</label>
+    </details>
 
     <!-- Filled by panel.js after a click on a parcel. -->
     <aside id="panel" class="box" aria-live="polite" hidden>

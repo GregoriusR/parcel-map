@@ -33,24 +33,46 @@ body {
     transform: translateX(-50%);
 }
 
-#legend {
+#filter {
     bottom: 44px;
     left: 12px;
     padding: 8px 12px;
     font-size: 13px;
+}
+
+#filter summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#filter ul {
+    margin: 6px 0;
+    padding: 0;
     list-style: none;
 }
 
-#legend li {
+#filter li label {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-#legend span {
+#filter li input {
+    margin: 0;
+}
+
+#filter li span {
     width: 14px;
     height: 14px;
     border: 1px solid #777;
+}
+
+#filter p {
+    margin: 0 0 8px;
+}
+
+#min-area {
+    width: 64px;
 }
 
 #panel {
@@ -92,11 +114,4 @@ body {
     background: none;
     border: 0;
     cursor: pointer;
-}
-
-/* On a phone, the legend would cover most of the map. */
-@media (max-width: 600px) {
-    #legend {
-        display: none;
-    }
 }
