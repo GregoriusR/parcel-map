@@ -6,10 +6,12 @@ namespace App\Http;
 
 final readonly class Response
 {
+    /** @param string $cacheControl 'no-cache' makes the browser ask again each time */
     public function __construct(
         public string $body,
         public int $status = 200,
         public string $contentType = 'text/html; charset=utf-8',
+        public string $cacheControl = 'no-cache',
     ) {
     }
 
@@ -26,6 +28,7 @@ final readonly class Response
     {
         http_response_code($this->status);
         header('Content-Type: ' . $this->contentType);
+        header('Cache-Control: ' . $this->cacheControl);
         echo $this->body;
     }
 }

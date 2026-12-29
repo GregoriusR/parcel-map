@@ -146,3 +146,32 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 - **Decision:** a tile is built once and saved in a folder named after the time of the last import.
 - **Lost:** deleting the tiles at the end of an import. A tile built during the import could then be saved after the deletion and stay wrong.
 - **Limit:** this expects imports to run one after another. With parallel imports, the latest time may not change when the slower one ends.
+
+## Map page
+
+### Plain JavaScript in three files
+
+- **Decision:** `map.js`, `panel.js` and `names.js` are JavaScript modules that the browser loads directly.
+- **Lost:** React or Vue. They need a build step, and the page has only one map and one panel.
+
+### OpenStreetMap as the background
+
+- **Decision:** the street images come from OpenStreetMap's own server.
+- **Lost:** Mapy.cz and Mapbox, which need a key.
+- **Limit:** there is no guarantee that the server is available. A real product would need another provider.
+
+### Czech page, English code
+
+- **Decision:** all visible words are Czech. The names of land types and uses come from ČÚZK's code lists.
+- **Why:** the users are Czech, and these terms are official.
+
+### Browsers keep tiles for a year
+
+- **Decision:** the tile URL contains the time of the last import. The browser may keep such a tile, because after an import the URL is different.
+- **Lost:** a short time limit, such as one hour. Tiles would be loaded again without need, and could still be old.
+- **Detail:** the server allows this only for the current version. A page opened before an import cannot store new data under the old version.
+
+### No owner in the panel
+
+- **Decision:** the panel links to the parcel in Nahlížení do KN.
+- **Why:** the open data of ČÚZK contains no owners.

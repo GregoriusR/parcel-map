@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mapa parcel – okres Jičín</title>
+    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+    <link rel="stylesheet" href="/css/map.css">
+</head>
+<body>
+    <main id="map"></main>
+
+    <p id="message" class="box" role="status" hidden></p>
+
+    <!-- Filled by map.js from the names and colours in names.js. -->
+    <ul id="legend" class="box" aria-label="Druh pozemku" hidden></ul>
+
+    <!-- Filled by panel.js after a click on a parcel. -->
+    <aside id="panel" class="box" aria-live="polite" hidden>
+        <button id="panel-close" type="button" aria-label="Zavřít">×</button>
+        <h1 id="panel-title"></h1>
+        <dl id="panel-details"></dl>
+        <a id="panel-link" target="_blank" rel="noopener">Vlastník v Nahlížení do KN</a>
+    </aside>
+
+    <script type="module" src="/js/map.js"></script>
+</body>
+</html>
