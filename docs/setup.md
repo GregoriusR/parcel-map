@@ -48,6 +48,11 @@ Each file is one transaction: if any part fails, nothing changes.
 | `src/Http/Response.php` | What goes out: body, status, content type |
 | `src/Http/Router.php` | Matches a URL to a handler |
 | `src/Http/StatusController.php` | The temporary start page. It proves that PHP reaches PostGIS |
+| `src/Http/ParcelController.php` | Answers `/api/parcels/{id}`: one parcel as JSON |
+| `src/Http/TileController.php` | Answers `/tiles/{z}/{x}/{y}.mvt`: one map square |
+| `src/Tile/TileCoordinate.php` | Zoom, column and row of a square. Refuses impossible ones |
+| `src/Tile/TileCache.php` | Saves finished tiles in `var/tiles/` and finds them again |
+| `src/Repository/TileRepository.php` | The SQL that builds a tile |
 | `bin/import.php` | The import command: reads the arguments, prints the results |
 | `bin/import-unit-list.php` | Loads the names of all units, municipalities, districts and regions |
 | `config/cadastral-units.php` | Units imported when no code is given |
@@ -62,10 +67,10 @@ Each file is one transaction: if any part fails, nothing changes.
 | `src/Repository/CadastralUnitRepository.php`, `ParcelRepository.php` | All SQL for the two tables |
 | `src/Repository/UnitListRepository.php` | All SQL that saves the unit list |
 | `tests/Http/RouterTest.php` | Unit tests of the router |
+| `tests/Tile/TileCoordinateTest.php` | Unit tests of the limits of zoom, column and row |
 | `tests/Import/GmlReaderTest.php` | Unit tests of the reader, on `valdice-sample.xml` cut from the real file |
 | `tests/Import/UnitListReaderTest.php` | Unit tests of the list reader, on two rows from the real list |
 | `phpunit.xml`, `phpstan.neon` | Settings of the two development tools |
-
 ### Extensions
 
 | Extension | Used for | Where it comes from |
