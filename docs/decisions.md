@@ -127,3 +127,22 @@ One entry per decision: what was decided, what lost, why, and what was surprisin
 
 - **Decision:** one SQL query returns the parcel together with its unit, municipality, district and region.
 - **Lost:** a separate query for each level, which means five trips to the database instead of one.
+
+## Map tiles
+
+### PostGIS builds the tiles
+
+- **Decision:** one SQL query returns a finished vector tile. PHP only passes it on.
+- **Lost:** reading the shapes into PHP and encoding them there. It would be slower and much more code.
+- **Lost:** sending all parcels as one GeoJSON file. The browser would have to load the whole district before drawing anything.
+
+### Units up to zoom 12, parcels from zoom 13
+
+- **Decision:** the content of a tile depends on its zoom.
+- **Why:** further out, a typical building plot is smaller than one pixel, but it would still have to be sent.
+
+### Finished tiles are saved on the disk
+
+- **Decision:** a tile is built once and saved in a folder named after the time of the last import.
+- **Lost:** deleting the tiles at the end of an import. A tile built during the import could then be saved after the deletion and stay wrong.
+- **Limit:** this expects imports to run one after another. With parallel imports, the latest time may not change when the slower one ends.
