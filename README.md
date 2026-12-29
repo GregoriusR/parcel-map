@@ -3,7 +3,7 @@
 A web map of cadastral parcels in the Jičín district. Clicking a parcel shows its details.
 The backend is plain PHP, the data lives in PostGIS and the map is drawn by MapLibre GL JS.
 
-**Status:** the import works. The tiles and the map come next.
+**Status:** the map works for four cadastral units. The whole district, a filter and a search come next.
 
 ## Requirements
 
@@ -30,7 +30,8 @@ The two `psql` commands create the tables. Run each only once, in this order. Th
 names of all 13,073 Czech cadastral units with their municipality, district and region. The last one downloads
 Valdice, Jičín, Robousy and Holín from ČÚZK and saves their 17,577 parcels (28 December 2026).
 
-Then open <http://localhost:8080>. The page lists the versions of PHP, PostgreSQL and PostGIS.
+Then open <http://localhost:8080>. The map starts over the imported units. Zoom in to see the parcels, and click one
+for its details. The street background comes from OpenStreetMap and needs internet access.
 
 If port 8080 is taken, or you use Linux and `id -u` does not print 1000, copy `.env.example`
 to `.env` and change the values there.
@@ -47,7 +48,7 @@ to `.env` and change the values there.
 | `docker compose exec app composer analyse` | Run the static analysis (PHPStan) |
 | `docker compose exec db psql -U parcels` | Open the database console |
 
-A change in a PHP, JS or CSS file is live after a page reload. A change in `Dockerfile` or
+A change in a PHP, JS or CSS file is live after a page reload. If an old JS or CSS file stays, press Ctrl+F5. A change in `Dockerfile` or
 `docker/` needs `docker compose up -d --build`.
 
 ## Import and update
@@ -71,4 +72,5 @@ Each unit ends as `imported`, `unchanged` or `failed`. A failed unit keeps its o
 ## Data and licences
 
 - Parcel data: ČÚZK, CC BY 4.0
+- Street background: © OpenStreetMap contributors, loaded from their server by the browser
 - MapLibre GL JS 6.23.1: BSD 3-Clause, copy in `public/vendor/maplibre-gl/`
