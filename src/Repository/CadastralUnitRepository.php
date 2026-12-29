@@ -49,6 +49,34 @@ final readonly class CadastralUnitRepository
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Codes of the units we keep up to date.
+     *
+     * @return array<int>
+     */
+    public function findTracked(): array
+    {
+        $statement = $this->database->prepare('SELECT code FROM cadastral_unit WHERE is_tracked ORDER BY name, code');
+        $statement->execute();
+
+        return array_map(intval(...), $statement->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /** Marks all units of a district as tracked. Returns how many units the district has. */
+    public function trackDistrict(int $districtCode): int
+    {
+        $statement = $this->database->prepare(<<<'SQL'
+            UPDATE cadastral_unit
+            SET is_tracked = true
+            FROM municipality
+            WHERE municipality.code = cadastral_unit.municipality_code
+              AND municipality.district_code = :district
+            SQL);
+        $statement->execute(['district' => $districtCode]);
+
+        return $statement->rowCount();
+    }
+
     /** From now on we hold parcels of this unit, so it also becomes a tracked one. */
     public function save(CadastralUnit $unit, DownloadedFile $file): void
     {

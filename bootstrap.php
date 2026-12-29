@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Creates every object of the application and connects them. Nothing is created elsewhere.
-// public/index.php uses the router, the commands in bin/ use the two importers.
+// public/index.php uses the router, the commands in bin/ use the importers and the units.
 
 use App\Http\MapController;
 use App\Http\ParcelController;
@@ -28,11 +28,13 @@ $database = new PDO(
     (string) getenv('DB_PASSWORD'),
 );
 
+$units = new CadastralUnitRepository($database);
+
 $importer = new ParcelImporter(
     $database,
     new CuzkClient('https://services.cuzk.cz/gml/inspire/cpx/epsg-4258', __DIR__ . '/var/cuzk'),
     new GmlReader(),
-    new CadastralUnitRepository($database),
+    $units,
     new ParcelRepository($database),
 );
 
@@ -46,7 +48,7 @@ $unitListImporter = new UnitListImporter(
 $tileRepository = new TileRepository($database);
 $mapController = new MapController(
     __DIR__ . '/templates/map.html',
-    new CadastralUnitRepository($database),
+    $units,
     $tileRepository,
 );
 $parcelController = new ParcelController(new ParcelRepository($database));
@@ -66,4 +68,9 @@ $router->get(
     ),
 );
 
-return ['router' => $router, 'importer' => $importer, 'unitListImporter' => $unitListImporter];
+return [
+    'router' => $router,
+    'importer' => $importer,
+    'unitListImporter' => $unitListImporter,
+    'units' => $units,
+];
