@@ -1,6 +1,7 @@
 // Creates the map, says what to draw on it, and reacts to clicks.
 
 import * as maplibregl from '/vendor/maplibre-gl/maplibre-gl.mjs';
+import { startFilter } from './filter.js';
 import { landTypes } from './names.js';
 import { hidePanel, showParcel } from './panel.js';
 
@@ -9,13 +10,16 @@ import { hidePanel, showParcel } from './panel.js';
 const FIRST_PARCEL_ZOOM = 13;
 const LAST_TILE_ZOOM = 16;
 
+// The filter applies to these. The red outline stays, because the panel still shows that parcel.
+const FILTERED_LAYERS = ['parcel-areas', 'parcel-borders', 'parcel-numbers'];
+
 const NO_PARCEL = -1;
 
 const CUZK_TERMS = 'https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/'
     + 'Podminky-poskytovani-prostorovych-dat-CUZK.aspx';
 
 const message = document.getElementById('message');
-const legend = document.getElementById('legend');
+const filter = document.getElementById('filter');
 
 start().catch((error) => {
     console.error(error);
@@ -34,7 +38,7 @@ async function start() {
         return;
     }
 
-    fillLegend();
+    filter.open = window.innerWidth > 600; // on a phone, it would cover most of the map
 
     const map = new maplibregl.Map({
         container: 'map',
@@ -49,6 +53,11 @@ async function start() {
     });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+
+    // Filters can be set only after the map has read the list of layers.
+    map.once('style.load', () => startFilter((condition) => {
+        FILTERED_LAYERS.forEach((layer) => map.setFilter(layer, condition));
+    }));
 
     showHelpForZoom(map);
     map.on('zoom', () => showHelpForZoom(map));
@@ -167,21 +176,10 @@ function boxAround(units) {
     ];
 }
 
-function fillLegend() {
-    for (const { name, color } of Object.values(landTypes)) {
-        const square = document.createElement('span');
-        square.style.background = color;
-
-        const row = document.createElement('li');
-        row.append(square, name);
-        legend.append(row);
-    }
-}
-
 function showHelpForZoom(map) {
     const parcelsAreVisible = map.getZoom() >= FIRST_PARCEL_ZOOM;
 
-    legend.hidden = !parcelsAreVisible;
+    filter.hidden = !parcelsAreVisible;
     showMessage(parcelsAreVisible ? '' : 'Parcely se zobrazí po přiblížení mapy.');
 }
 
